@@ -72,7 +72,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         viewModel.micLevel.observe(this) { level ->
-            // Nivel de micrófono disponible para indicador visual
+            val container = binding.levelMeterContainer
+            val fill = binding.levelFill
+            val h = container.height.coerceAtLeast(resources.getDimensionPixelSize(R.dimen.level_meter_height))
+            val newHeight = (h * level.coerceIn(0f, 1f)).toInt().coerceAtLeast(1)
+            fill.layoutParams.height = newHeight
+            fill.requestLayout()
         }
 
         binding.sliderGain.valueFrom = 0.1f

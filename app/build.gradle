@@ -12,7 +12,7 @@ android {
         minSdk 23
         targetSdk 34
         versionCode 1
-        versionName "1.0 (Epsilon)"
+        versionName "1.0 (Zeta)"
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 

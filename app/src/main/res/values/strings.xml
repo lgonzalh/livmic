@@ -15,7 +15,7 @@
     <string name="about_desc">Captura de audio en tiempo real desde el micr\u00f3fono y transmisi\u00f3n directa a salida Bluetooth.</string>
     <string name="about_dev">Luis Gonzalez</string>
     <string name="about_dev_role">AI Engineer | Programmer | Entrepreneur</string>
-    <string name="about_version">Build: Epsilon</string>
+    <string name="about_version">Build: Zeta</string>
     <string name="about_bio">Soy Luis Gonzalez, AI Engineer especializado en dise\u00f1ar herramientas y plataformas que combinan inteligencia humana e inteligencia artificial para ampliar las capacidades de los equipos de desarrollo.</string>
     <string name="about_tech_title">Pila tecnol\u00f3gica</string>
     <string name="about_tech">Kotlin \u00b7 Android SDK \u00b7 AudioRecord \u00b7 AudioTrack \u00b7 Bluetooth \u00b7 Gradle</string>

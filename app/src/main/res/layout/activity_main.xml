@@ -162,15 +162,24 @@
                         app:layout_constraintStart_toStartOf="parent"
                         android:layout_marginTop="20dp" />
 
-                    <View
-                        android:id="@+id/level_meter"
+                    <FrameLayout
+                        android:id="@+id/level_meter_container"
                         android:layout_width="0dp"
                         android:layout_height="@dimen/level_meter_height"
                         android:background="@drawable/bg_level_meter"
                         app:layout_constraintTop_toBottomOf="@id/tv_mic_label"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        android:layout_marginTop="8dp" />
+                        android:layout_marginTop="8dp">
+
+                        <View
+                            android:id="@+id/level_fill"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_gravity="bottom"
+                            android:background="@drawable/bg_level_meter_fill" />
+
+                    </FrameLayout>
 
                     <TextView
                         android:id="@+id/tv_gain_label"
@@ -179,7 +188,7 @@
                         android:text="@string/gain_label"
                         android:textColor="@color/text_secondary"
                         android:textSize="@dimen/text_small"
-                        app:layout_constraintTop_toBottomOf="@id/level_meter"
+                        app:layout_constraintTop_toBottomOf="@id/level_meter_container"
                         app:layout_constraintStart_toStartOf="parent"
                         android:layout_marginTop="20dp" />
 
