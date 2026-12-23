@@ -19,6 +19,7 @@ class MainViewModel(
     val btConnected = MutableLiveData(false)
     val micLevel = MutableLiveData(0f)
     val gain = MutableLiveData(1.0f)
+    val volume = MutableLiveData(1.0f)
     val permissionsGranted = MutableLiveData(false)
 
     init {
@@ -55,6 +56,7 @@ class MainViewModel(
     private fun startStreaming() {
         bluetoothUseCase.routeToBluetooth(true)
         audioUseCase.setGain(gain.value ?: 1.0f)
+        audioUseCase.setVolume(volume.value ?: 1.0f)
         audioUseCase.start()
         isStreaming.value = true
     }
@@ -71,6 +73,11 @@ class MainViewModel(
         if (isStreaming.value == true) {
             audioUseCase.setGain(value)
         }
+    }
+
+    fun setVolume(value: Float) {
+        volume.value = value
+        audioUseCase.setVolume(value)
     }
 
     fun updateBtState() {

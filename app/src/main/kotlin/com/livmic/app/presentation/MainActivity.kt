@@ -85,8 +85,17 @@ class MainActivity : AppCompatActivity() {
         binding.sliderGain.stepSize = 0.1f
         binding.sliderGain.value = 1.0f
 
+        binding.sliderVolume.valueFrom = 0f
+        binding.sliderVolume.valueTo = 1f
+        binding.sliderVolume.stepSize = 0.05f
+        binding.sliderVolume.value = 1.0f
+
         viewModel.gain.observe(this) { value ->
             binding.sliderGain.value = value
+        }
+
+        viewModel.volume.observe(this) { value ->
+            binding.sliderVolume.value = value
         }
 
         binding.sliderGain.addOnSliderTouchListener(
@@ -94,6 +103,15 @@ class MainActivity : AppCompatActivity() {
                 override fun onStartTrackingTouch(slider: com.google.android.material.slider.Slider) {}
                 override fun onStopTrackingTouch(slider: com.google.android.material.slider.Slider) {
                     viewModel.setGain(slider.value.toFloat())
+                }
+            }
+        )
+
+        binding.sliderVolume.addOnSliderTouchListener(
+            object : com.google.android.material.slider.Slider.OnSliderTouchListener {
+                override fun onStartTrackingTouch(slider: com.google.android.material.slider.Slider) {}
+                override fun onStopTrackingTouch(slider: com.google.android.material.slider.Slider) {
+                    viewModel.setVolume(slider.value.toFloat())
                 }
             }
         )

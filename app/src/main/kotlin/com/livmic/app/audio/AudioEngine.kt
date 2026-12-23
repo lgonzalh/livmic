@@ -19,10 +19,16 @@ class AudioEngine private constructor() {
     private var thread: Thread? = null
     private var running = false
     private var gain: Float = 1.0f
+    private var volume: Float = 1.0f
     private var levelCallback: ((Float) -> Unit)? = null
 
     fun setGain(gain: Float) {
         this.gain = gain.coerceIn(0.1f, 3.0f)
+    }
+
+    fun setVolume(volume: Float) {
+        this.volume = volume.coerceIn(0f, 1f)
+        audioTrack?.setVolume(this.volume)
     }
 
     fun setLevelCallback(callback: (Float) -> Unit) {
@@ -56,6 +62,7 @@ class AudioEngine private constructor() {
             .build()
         audioRecord?.startRecording()
         audioTrack?.play()
+        audioTrack?.setVolume(volume)
         running = true
         thread = Thread { loop(bufferSize) }
         thread?.start()

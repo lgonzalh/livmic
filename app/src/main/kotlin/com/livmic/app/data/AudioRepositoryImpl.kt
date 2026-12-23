@@ -19,6 +19,10 @@ class AudioRepositoryImpl(private val context: Context) : AudioUseCase {
         AudioEngineHolder.get().setGain(gain)
     }
 
+    override fun setVolume(volume: Float) {
+        AudioEngineHolder.get().setVolume(volume)
+    }
+
     override fun isRunning(): Boolean {
         return AudioEngineHolder.get().isRunning()
     }
