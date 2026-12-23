@@ -60,12 +60,23 @@ class BluetoothRouter(private val context: Context) {
     }
 
     fun getConnectedDeviceName(): String? {
-        return connectedDevice?.name
+        connectedDevice?.name?.let { return it }
+        val btDevice = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .firstOrNull { isBluetoothType(it.type) }
+        return btDevice?.productName?.toString()
     }
 
     fun hasBluetoothConnected(): Boolean {
-        return connectedDevice != null
+        if (connectedDevice != null) return true
+        return audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .any { isBluetoothType(it.type) }
     }
+
+    private fun isBluetoothType(type: Int): Boolean =
+        type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+            type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+            type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+            type == AudioDeviceInfo.TYPE_BLE_SPEAKER
 
     fun openBluetoothSettings() {
         val intent = Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
