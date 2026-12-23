@@ -53,9 +53,9 @@ class MainViewModel(
     }
 
     private fun startStreaming() {
+        bluetoothUseCase.routeToBluetooth(true)
         audioUseCase.setGain(gain.value ?: 1.0f)
         audioUseCase.start()
-        bluetoothUseCase.routeToBluetooth(true)
         isStreaming.value = true
     }
 

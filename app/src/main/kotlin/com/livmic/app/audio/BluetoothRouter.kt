@@ -51,8 +51,9 @@ class BluetoothRouter(private val context: Context) {
     fun routeToBluetooth(enable: Boolean) {
         if (enable) {
             audioManager.isSpeakerphoneOn = false
-            audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
+            audioManager.mode = AudioManager.MODE_NORMAL
             audioManager.isMicrophoneMute = false
+            Log.d(TAG, "Audio routed to Bluetooth output (A2DP via AudioAttributes)")
         } else {
             audioManager.mode = AudioManager.MODE_NORMAL
         }
