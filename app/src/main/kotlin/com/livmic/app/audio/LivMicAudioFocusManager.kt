@@ -16,28 +16,26 @@ class LivMicAudioFocusManager(private val context: Context) {
     }
 
     fun requestFocus(): Boolean {
-        val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_MEDIA)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-            .build()
+        abandonFocus()
+        if (!mixWithBluetooth) {
+            val attributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build()
 
-        val focusType = if (mixWithBluetooth) {
-            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
-        } else {
-            AudioManager.AUDIOFOCUS_GAIN
+            val builder = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(attributes)
+                .setAcceptsDelayedFocusGain(true)
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                builder.setWillPauseWhenDucked(false)
+            }
+
+            focusRequest = builder.build()
+            val result = audioManager.requestAudioFocus(focusRequest!!)
+            return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         }
-
-        val builder = AudioFocusRequest.Builder(focusType)
-            .setAudioAttributes(attributes)
-            .setAcceptsDelayedFocusGain(true)
-
-        if (mixWithBluetooth && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            builder.setWillPauseWhenDucked(false)
-        }
-
-        focusRequest = builder.build()
-        val result = audioManager.requestAudioFocus(focusRequest!!)
-        return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        return true
     }
 
     fun abandonFocus() {
