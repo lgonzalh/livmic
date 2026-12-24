@@ -1,8 +1,10 @@
 package com.livmic.app.presentation
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
+import com.livmic.app.audio.LivMicAudioFocusManager
 import com.livmic.app.domain.AudioUseCase
 import com.livmic.app.domain.BluetoothUseCase
 import com.livmic.app.domain.PermissionUseCase
@@ -13,6 +15,8 @@ class MainViewModel(
     private val bluetoothUseCase: BluetoothUseCase,
     private val permissionUseCase: PermissionUseCase
 ) : AndroidViewModel(application) {
+    private val prefs = application.getSharedPreferences("livmic_prefs", Context.MODE_PRIVATE)
+    private val focusManager = LivMicAudioFocusManager(application)
 
     val isStreaming = MutableLiveData(false)
     val btDeviceName = MutableLiveData<String?>(null)
@@ -20,9 +24,11 @@ class MainViewModel(
     val micLevel = MutableLiveData(0f)
     val gain = MutableLiveData(1.0f)
     val volume = MutableLiveData(1.0f)
+    val mixWithBluetooth = MutableLiveData(prefs.getBoolean("mix_with_bluetooth", false))
     val permissionsGranted = MutableLiveData(false)
 
     init {
+        focusManager.setMixWithBluetooth(mixWithBluetooth.value ?: false)
         checkPermissions()
         updateBtState()
         audioUseCase.setLevelCallback { level ->
@@ -55,6 +61,7 @@ class MainViewModel(
 
     private fun startStreaming() {
         bluetoothUseCase.routeToBluetooth(true)
+        focusManager.requestFocus()
         audioUseCase.setGain(gain.value ?: 1.0f)
         audioUseCase.setVolume(volume.value ?: 1.0f)
         audioUseCase.start()
@@ -63,6 +70,7 @@ class MainViewModel(
 
     private fun stopStreaming() {
         bluetoothUseCase.routeToBluetooth(false)
+        focusManager.abandonFocus()
         audioUseCase.stop()
         isStreaming.value = false
         micLevel.value = 0f
@@ -80,6 +88,15 @@ class MainViewModel(
         audioUseCase.setVolume(value)
     }
 
+    fun setMixWithBluetooth(enabled: Boolean) {
+        mixWithBluetooth.value = enabled
+        prefs.edit().putBoolean("mix_with_bluetooth", enabled).apply()
+        focusManager.setMixWithBluetooth(enabled)
+        if (isStreaming.value == true) {
+            focusManager.updateFocus()
+        }
+    }
+
     fun updateBtState() {
         btConnected.value = bluetoothUseCase.hasBluetoothConnected()
         btDeviceName.value = bluetoothUseCase.getConnectedDeviceName()
@@ -91,6 +108,7 @@ class MainViewModel(
 
     override fun onCleared() {
         super.onCleared()
+        focusManager.abandonFocus()
         stopStreaming()
     }
 }

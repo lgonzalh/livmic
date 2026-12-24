@@ -120,6 +120,23 @@ class MainActivity : AppCompatActivity() {
             }
         )
 
+        binding.switchMixBluetooth.setChecked(viewModel.mixWithBluetooth.value ?: false)
+        updateMixDesc(viewModel.mixWithBluetooth.value ?: false)
+        binding.switchMixBluetooth.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setMixWithBluetooth(isChecked)
+        }
+
+        viewModel.mixWithBluetooth.observe(this) { enabled ->
+            if (binding.switchMixBluetooth.isChecked != enabled) {
+                binding.switchMixBluetooth.setOnCheckedChangeListener(null)
+                binding.switchMixBluetooth.isChecked = enabled
+                binding.switchMixBluetooth.setOnCheckedChangeListener { _, checked ->
+                    viewModel.setMixWithBluetooth(checked)
+                }
+            }
+            updateMixDesc(enabled)
+        }
+
         viewModel.permissionsGranted.observe(this) { granted ->
             if (!granted) requestPermissions()
         }
@@ -172,6 +189,10 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         viewModel.updateBtState()
         viewModel.checkPermissions()
+    }
+
+    private fun updateMixDesc(enabled: Boolean) {
+        binding.tvMixDesc.text = if (enabled) getString(R.string.mix_desc_on) else getString(R.string.mix_desc_off)
     }
 
     override fun onDestroy() {
