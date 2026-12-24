@@ -35,6 +35,7 @@
     <string name="about_copyright">\u00a9 2021\u20132026 Luis Gonzalez. Todos los derechos reservados.</string>
     <string name="perm_rationale">Se requieren permisos de micr\u00f3fono, Bluetooth y notificaciones para transmitir audio.</string>
     <string name="btn_grant">Conceder permisos</string>
+    <string name="btn_bt_settings">Ajustes Bluetooth</string>
     <string name="channel_id">livmic_audio_channel</string>
     <string name="channel_name">LivMic Audio</string>
     <string name="channel_desc">Canal de notificaci\u00f3n del servicio de audio en segundo plano</string>

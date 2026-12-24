@@ -24,6 +24,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(false)
+        supportActionBar?.setDisplayShowHomeEnabled(false)
 
         appModule = AppModule(application)
         viewModel = ViewModelProvider(this, MainViewModelFactory(
@@ -62,6 +64,10 @@ class MainActivity : AppCompatActivity() {
             subtitle.text = if (connected) getString(R.string.bt_connected, viewModel.btDeviceName.value)
             else getString(R.string.bt_disconnected)
             binding.btnOpenBt.visibility = if (connected) android.view.View.GONE else android.view.View.VISIBLE
+            binding.ivBtIcon.setImageResource(if (connected) R.drawable.bluetooth_on else R.drawable.bluetooth_off)
+            val title = binding.cardBluetooth.findViewById<android.widget.TextView>(R.id.tv_bt_title)
+            title.text = if (connected) getString(R.string.bt_connected, viewModel.btDeviceName.value)
+            else getString(R.string.bt_disconnected)
         }
 
         viewModel.btDeviceName.observe(this) { name ->
@@ -82,12 +88,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.sliderGain.valueFrom = 0.1f
         binding.sliderGain.valueTo = 3.0f
-        binding.sliderGain.stepSize = 0.1f
         binding.sliderGain.value = 1.0f
 
         binding.sliderVolume.valueFrom = 0f
         binding.sliderVolume.valueTo = 1f
-        binding.sliderVolume.stepSize = 0.05f
         binding.sliderVolume.value = 1.0f
 
         viewModel.gain.observe(this) { value ->
