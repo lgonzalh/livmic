@@ -16,7 +16,7 @@ App Android nativa que captura el micrófono del dispositivo y lo transmite en t
 
 ## Captura de pantalla
 
-![LivMic](assets/screenshot.png)
+<img width="410" height="917" alt="screenshot" src="https://github.com/user-attachments/assets/583c4ca3-a86c-47d6-97a2-4d96b670e903" />
 
 ## Stack tecnológico
 
