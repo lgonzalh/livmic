@@ -6,7 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.media.AudioDeviceCallback
+import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.util.Log
@@ -28,24 +28,30 @@ class BluetoothRouter(private val context: Context) {
 
     init {
         audioManager.registerAudioDeviceCallback(deviceCallback, null)
-        btReceiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                val action = intent.action
-                val device: BluetoothDevice? = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
-                if (action == BluetoothDevice.ACTION_ACL_CONNECTED) {
-                    connectedDevice = device
-                    Log.d(TAG, "BT connected: ${device?.name}")
-                } else if (action == BluetoothDevice.ACTION_ACL_DISCONNECTED) {
-                    if (connectedDevice?.address == device?.address) {
-                        connectedDevice = null
-                    }
-                    Log.d(TAG, "BT disconnected: ${device?.name}")
-                }
-            }
-        }
+        bluetoothOutputDevice = getBluetoothOutputDevice()
+        builtInMicDevice = getBuiltInMicDevice()
+
         val filter = IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED)
         filter.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
         context.registerReceiver(btReceiver, filter)
+    }
+
+    fun getBluetoothOutputDevice(): AudioDeviceInfo? {
+        return bluetoothOutputDevice
+    }
+
+    fun getBuiltInMicDevice(): AudioDeviceInfo? {
+        return builtInMicDevice
+    }
+
+    fun hasBluetoothConnected(): Boolean {
+        return bluetoothOutputDevice != null
+    }
+
+    fun openBluetoothSettings() {
+        val intent = Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
     }
 
     fun routeToBluetooth(enable: Boolean) {
@@ -62,26 +68,16 @@ class BluetoothRouter(private val context: Context) {
     fun getConnectedDeviceName(): String? {
         connectedDevice?.name?.let { return it }
         val btDevice = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            .firstOrNull { isBluetoothType(it.type) }
+            .firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET }
         return btDevice?.productName?.toString()
     }
 
     fun hasBluetoothConnected(): Boolean {
-        if (connectedDevice != null) return true
-        return audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            .any { isBluetoothType(it.type) }
+        return bluetoothOutputDevice != null
     }
 
-    private fun isBluetoothType(type: Int): Boolean =
-        type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
-            type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-            type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
-            type == AudioDeviceInfo.TYPE_BLE_SPEAKER
-
     fun openBluetoothSettings() {
-        val intent = Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
+        router.openBluetoothSettings()
     }
 
     fun release() {

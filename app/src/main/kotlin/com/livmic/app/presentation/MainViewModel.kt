@@ -24,7 +24,7 @@ class MainViewModel(
     val micLevel = MutableLiveData(0f)
     val gain = MutableLiveData(1.0f)
     val volume = MutableLiveData(1.0f)
-    val mixWithBluetooth = MutableLiveData(prefs.getBoolean("mix_with_bluetooth", false))
+    val mixWithBluetooth = MutableLiveData(prefs.getBoolean("mix_with_bluetooth", true))
     val permissionsGranted = MutableLiveData(false)
 
     init {

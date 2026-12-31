@@ -8,7 +8,8 @@ import com.livmic.app.domain.AudioUseCase
 
 class AudioRepositoryImpl(private val context: Context) : AudioUseCase {
     override fun start() {
-        AudioEngineHolder.get().start(context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager)
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        AudioEngineHolder.get().start(audioManager)
     }
 
     override fun stop() {
