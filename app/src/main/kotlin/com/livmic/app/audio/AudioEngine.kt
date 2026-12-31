@@ -2,7 +2,6 @@ package com.livmic.app.audio
 
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
-import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.AudioTrack
@@ -21,6 +20,8 @@ class AudioEngine private constructor() {
     private var gain: Float = 1.0f
     private var volume: Float = 1.0f
     private var levelCallback: ((Float) -> Unit)? = null
+    private var bluetoothOutputDevice: AudioDeviceInfo? = null
+    private var builtInMicDevice: AudioDeviceInfo? = null
 
     fun setGain(gain: Float) {
         this.gain = gain.coerceIn(0.1f, 3.0f)
@@ -35,7 +36,7 @@ class AudioEngine private constructor() {
         levelCallback = callback
     }
 
-    fun start(audioManager: AudioManager): Boolean {
+    fun start(): Boolean {
         if (running) return true
         val bufferSize = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, audioFormat)
             .coerceAtLeast(1024)
@@ -50,6 +51,7 @@ class AudioEngine private constructor() {
             .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
+
         audioTrack = AudioTrack.Builder()
             .setAudioAttributes(attributes)
             .setAudioFormat(AudioFormat.Builder()
@@ -61,8 +63,13 @@ class AudioEngine private constructor() {
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         audioRecord?.startRecording()
+        if (bluetoothOutputDevice != null) {
+            audioTrack?.setPreferredDevice(bluetoothOutputDevice)
+        }
+        if (builtInMicDevice != null) {
+            audioRecord?.setPreferredDevice(builtInMicDevice)
+        }
         audioTrack?.play()
-        audioTrack?.setVolume(volume)
         running = true
         thread = Thread { loop(bufferSize) }
         thread?.start()
@@ -112,23 +119,44 @@ class AudioEngine private constructor() {
 
     fun isRunning(): Boolean = running
 
-    companion object {
-        fun create(): AudioEngine = AudioEngine()
+    fun abandonFocus() {
+        focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+        focusRequest = null
     }
-}
 
-object AudioEngineHolder {
-    @Volatile
-    private var instance: AudioEngine? = null
+    fun updateFocus() {
+        abandonFocus()
+        requestFocus()
+    }
 
-    fun get(): AudioEngine {
-        return instance ?: synchronized(this) {
-            instance ?: AudioEngine.create().also { instance = it }
-        }
+    fun setPreferredDevice(device: AudioDeviceInfo?) {
+        audioTrack?.setPreferredDevice(device)
+    }
+
+    fun getBluetoothOutputDevice(): AudioDeviceInfo? {
+        return bluetoothOutputDevice
+    }
+
+    fun getBuiltInMicDevice(): AudioDeviceInfo? {
+        return builtInMicDevice
+    }
+
+    fun hasBluetoothConnected(): Boolean {
+        return bluetoothOutputDevice != null
+    }
+
+    fun openBluetoothSettings() {
+        val intent = Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
     }
 
     fun release() {
-        instance?.stop()
-        instance = null
+        audioManager.unregisterAudioDeviceCallback(deviceCallback)
+        context.unregisterReceiver(btReceiver)
+    }
+
+    companion object {
+        fun create(): AudioEngine = AudioEngine()
     }
 }
